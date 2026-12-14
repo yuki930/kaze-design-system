@@ -8,7 +8,7 @@ import { NumberField } from "./NumberField";
 const meta = {
   title: "Components/NumberField",
   component: NumberField,
-  args: {},
+  args: { label: "数量" },
 } satisfies Meta<typeof NumberField>;
 
 export default meta;

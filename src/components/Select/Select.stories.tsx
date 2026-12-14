@@ -11,7 +11,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: (args) => (
-    <Select {...args}>
+    <Select aria-label="投資経験" {...args}>
       <option value="">選択してください</option>
       <option value="none">未経験</option>
       <option value="less1">1年未満</option>

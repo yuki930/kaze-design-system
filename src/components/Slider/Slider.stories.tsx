@@ -8,7 +8,7 @@ import { Slider } from "./Slider";
 const meta = {
   title: "Components/Slider",
   component: Slider,
-  args: {},
+  args: { label: "音量" },
 } satisfies Meta<typeof Slider>;
 
 export default meta;

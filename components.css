@@ -1110,6 +1110,13 @@
   border-color: var(--color-border-strong);
 }
 
+/* The input has no outline of its own, so the bar carries the same ring as Input.
+   A 1px border change alone is too faint to find the focus (and vanishes in forced colors). */
+.search:has(.search__input:focus-visible) {
+  outline: var(--ring-width) solid var(--ring-color);
+  outline-offset: var(--ring-offset);
+}
+
 .search__icon {
   width: 14px;
   height: 14px;
