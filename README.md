@@ -317,7 +317,7 @@ import { ThemeProvider, ThemeScript } from "kaze-design-system/hooks";
 
 ## Server Components から使う
 
-ルートの barrel（`kaze-design-system`）は `"use client"` 付きなので、そこから import したコンポーネントはすべてクライアント境界に入ります。state を持たない静的コンポーネント（Card や Badge、Table など）を Server Component のまま使いたい場合は、個別のサブパスから import してください。
+ルートの barrel（`kaze-design-system`）は `"use client"` 付きなので、そこから import したコンポーネントはすべてクライアント境界に入ります。Card や Badge、Table など、state を持たないものは Server Component のまま使えます。その場合は個別のサブパスから import してください。
 
 ```tsx
 import { Card, CardHeader, CardTitle } from "kaze-design-system/components/Card";
