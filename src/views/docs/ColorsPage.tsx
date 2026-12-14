@@ -201,7 +201,7 @@ const zincScale = [
   { name: "zinc-200", css: "var(--zinc-200)", hex: "#e7e4df" },
   { name: "zinc-300", css: "var(--zinc-300)", hex: "#d6d2cc" },
   { name: "zinc-400", css: "var(--zinc-400)", hex: "#a8a29e" },
-  { name: "zinc-500", css: "var(--zinc-500)", hex: "#78716c" },
+  { name: "zinc-500", css: "var(--zinc-500)", hex: "#746d68" },
   { name: "zinc-600", css: "var(--zinc-600)", hex: "#57534e" },
   { name: "zinc-700", css: "var(--zinc-700)", hex: "#44403c" },
   { name: "zinc-800", css: "var(--zinc-800)", hex: "#292524" },

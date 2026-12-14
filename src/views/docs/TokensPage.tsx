@@ -6,7 +6,7 @@ const zincColors = [
   { name: "zinc-200", value: "#e7e4df" },
   { name: "zinc-300", value: "#d6d2cc" },
   { name: "zinc-400", value: "#a8a29e" },
-  { name: "zinc-500", value: "#78716c" },
+  { name: "zinc-500", value: "#746d68" },
   { name: "zinc-600", value: "#57534e" },
   { name: "zinc-700", value: "#44403c" },
   { name: "zinc-800", value: "#292524" },

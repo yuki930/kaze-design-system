@@ -4889,7 +4889,10 @@ button.chart-legend__item:focus-visible {
 .filter-pill--active {
   border-color: var(--filter-pill-color, var(--color-primary));
   background-color: color-mix(in srgb, var(--filter-pill-color, var(--color-primary)) 8%, transparent);
-  color: var(--filter-pill-color, var(--color-fg));
+  /* A custom accent as text (e.g. #10b981 on its own 8% tint, 2.3:1) is unreadable.
+     Half accent, half fg keeps the hue and reaches 4.5:1 for the chart palette in both
+     themes. Without a custom color this resolves to plain fg. */
+  color: color-mix(in srgb, var(--filter-pill-color, var(--color-fg)) 50%, var(--color-fg));
 }
 
 .filter-pill__dot {
