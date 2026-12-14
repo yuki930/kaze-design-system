@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef, useId, useState, type HTMLAttributes } from "react";
+import { inertProps } from "@/lib/reactCompat";
 import { cn } from "@/lib/utils";
 
 /* ── FAQ ──────────────────────────────────────────────────── */
@@ -68,7 +69,7 @@ export const FAQItem = forwardRef<HTMLDivElement, FAQItemProps>(
         </Heading>
         {/* The panel stays in the DOM so the grid-rows animation can run; while closed it is
             inert (unfocusable, out of the a11y tree) and aria-hidden for browsers without inert. */}
-        <div id={answerId} className="faq__answer" inert={!open} aria-hidden={!open}>
+        <div id={answerId} className="faq__answer" {...inertProps(!open)} aria-hidden={!open}>
           <div className="faq__answer-inner">{answer ?? children}</div>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { Dropdown, DropdownTrigger, DropdownMenu, DropdownItem } from "./Dropdown";
@@ -19,6 +20,26 @@ function setup(props: { onSelect?: () => void; defaultOpen?: boolean } = {}) {
 }
 
 describe("Dropdown trigger", () => {
+  it("keeps the child's own ref and the trigger's forwarded ref", () => {
+    const childRef = createRef<HTMLButtonElement>();
+    const triggerRef = createRef<HTMLElement>();
+    render(
+      <Dropdown>
+        <DropdownTrigger ref={triggerRef}>
+          <button ref={childRef} type="button">
+            操作
+          </button>
+        </DropdownTrigger>
+        <DropdownMenu>
+          <DropdownItem>編集</DropdownItem>
+        </DropdownMenu>
+      </Dropdown>,
+    );
+    const trigger = screen.getByRole("button", { name: "操作" });
+    expect(childRef.current).toBe(trigger);
+    expect(triggerRef.current).toBe(trigger);
+  });
+
   it("injects menu button attributes into the child without a wrapper role=button", () => {
     setup();
     const trigger = screen.getByRole("button", { name: "操作" });
