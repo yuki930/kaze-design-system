@@ -8,7 +8,7 @@ import { Switch } from "./Switch";
 const meta = {
   title: "Components/Switch",
   component: Switch,
-  args: {},
+  args: { label: "通知を受け取る" },
 } satisfies Meta<typeof Switch>;
 
 export default meta;

@@ -5,15 +5,15 @@ import { PhoneField } from "./PhoneField";
 const meta = {
   title: "Components/PhoneField",
   component: PhoneField,
-  decorators: [
-    (Story) => (
-      <div style={{ maxWidth: 320 }}>
-        <FormField label="電話番号" description="ハイフンはなくてもかまいません">
-          <Story />
-        </FormField>
-      </div>
-    ),
-  ],
+  // FormField wires its label to the element it wraps, so it must wrap PhoneField
+  // itself: a decorator would hand the id to the story wrapper instead.
+  render: (args) => (
+    <div style={{ maxWidth: 320 }}>
+      <FormField label="電話番号" description="ハイフンはなくてもかまいません">
+        <PhoneField {...args} />
+      </FormField>
+    </div>
+  ),
 } satisfies Meta<typeof PhoneField>;
 
 export default meta;

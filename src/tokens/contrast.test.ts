@@ -43,6 +43,12 @@ const PAIRS: [string, string][] = [
   ["color-fg", "color-bg"],
   ["color-fg-secondary", "color-bg"],
   ["color-fg-tertiary", "color-bg"],
+  // Inactive segments, pill tabs, filter pills and alerts put secondary text on the
+  // tinted backgrounds, not only on color-bg.
+  ["color-fg-secondary", "color-bg-secondary"],
+  ["color-fg-secondary", "color-bg-tertiary"],
+  ["color-fg-tertiary", "color-bg-secondary"],
+  ["color-fg-tertiary", "color-bg-tertiary"],
   ["color-fg-muted", "color-bg-secondary"],
   ["color-primary-fg", "color-primary"],
   ["color-secondary-fg", "color-secondary"],

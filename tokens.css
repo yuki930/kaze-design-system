@@ -13,7 +13,7 @@
   --zinc-200: #e7e4df;
   --zinc-300: #d6d2cc;
   --zinc-400: #a8a29e;
-  --zinc-500: #78716c;
+  --zinc-500: #746d68;
   --zinc-600: #57534e;
   --zinc-700: #44403c;
   --zinc-800: #292524;
@@ -285,7 +285,9 @@
      mid emphasis. This follows the pattern: fg > fg-muted > fg-secondary >
      fg-tertiary. */
   --color-fg-secondary: var(--zinc-500);
-  --color-fg-tertiary: var(--zinc-500); /* text: 4.8:1 on white (WCAG AA). zinc-400 is decorative only */
+  /* text: 5.1:1 on white, 4.6:1 on bg-tertiary (WCAG AA). zinc-400 is
+     decorative only */
+  --color-fg-tertiary: var(--zinc-500);
   --color-fg-decorative: var(--zinc-400); /* icons, markers, separators: no text here */
   --color-fg-placeholder: var(--zinc-600); /* 6.9:1 on bg-tertiary (input background) */
   --color-fg-inverse: #ffffff;

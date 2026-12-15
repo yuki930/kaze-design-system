@@ -30,6 +30,10 @@ interface TabsContextValue {
   /** undefined when the group has no selection yet */
   value: string | undefined;
   select: (value: string) => void;
+  /** Values of the TabPanels currently mounted in the group (rendered or not) */
+  panels: ReadonlySet<string>;
+  /** Called by a TabPanel on mount; returns the cleanup */
+  registerPanel: (value: string) => () => void;
 }
 
 const TabsContext = createContext<TabsContextValue | undefined>(undefined);
@@ -78,7 +82,24 @@ export const TabGroup = forwardRef<HTMLDivElement, TabGroupProps>(
       [isControlled, onValueChange],
     );
 
-    const context = useMemo(() => ({ prefix, value, select }), [prefix, value, select]);
+    // Tabs used as a plain switcher (e.g. a period filter over one chart) have no TabPanels.
+    // aria-controls must then be omitted, or it points at an id that never exists.
+    const [panels, setPanels] = useState<ReadonlySet<string>>(() => new Set());
+    const registerPanel = useCallback((panelValue: string) => {
+      setPanels((prev) => (prev.has(panelValue) ? prev : new Set(prev).add(panelValue)));
+      return () =>
+        setPanels((prev) => {
+          if (!prev.has(panelValue)) return prev;
+          const next = new Set(prev);
+          next.delete(panelValue);
+          return next;
+        });
+    }, []);
+
+    const context = useMemo(
+      () => ({ prefix, value, select, panels, registerPanel }),
+      [prefix, value, select, panels, registerPanel],
+    );
 
     return (
       <TabsContext.Provider value={context}>
@@ -202,7 +223,9 @@ export const Tab = forwardRef<HTMLButtonElement, TabProps>(
 
     // Build unique ids for ARIA connection
     const tabId = id ?? (value ? `${prefix}-tab-${value}` : undefined);
-    const panelId = value ? `${prefix}-panel-${value}` : undefined;
+    // Only point at a panel that exists in the group (see TabGroup)
+    const panelId =
+      value !== undefined && context?.panels.has(value) ? `${prefix}-panel-${value}` : undefined;
 
     // Extract text for data-text attr (prevents layout shift on bold)
     const text = typeof children === "string" ? children : undefined;
@@ -252,6 +275,9 @@ export const TabPanel = forwardRef<HTMLDivElement, TabPanelProps>(
 
     const panelId = `${prefix}-panel-${value}`;
     const tabId = `${prefix}-tab-${value}`;
+
+    const registerPanel = context?.registerPanel;
+    useEffect(() => registerPanel?.(value), [registerPanel, value]);
 
     if (value !== context?.value) return null;
     return (

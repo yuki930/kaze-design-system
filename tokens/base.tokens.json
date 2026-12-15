@@ -47,7 +47,7 @@
     },
     "zinc-500": {
       "$type": "color",
-      "$value": "#78716c",
+      "$value": "#746d68",
       "$extensions": {
         "jp.kaze": {
           "section": "Color: Warm Zinc Scale (sand-tinted)"
@@ -2155,7 +2155,7 @@
     "color-fg-tertiary": {
       "$type": "color",
       "$value": "{primitive.zinc-500}",
-      "$description": "text: 4.8:1 on white (WCAG AA). zinc-400 is decorative only",
+      "$description": "text: 5.1:1 on white, 4.6:1 on bg-tertiary (WCAG AA). zinc-400 is decorative only",
       "$extensions": {
         "jp.kaze": {
           "section": "Color: Semantic"

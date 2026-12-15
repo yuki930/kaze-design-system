@@ -218,3 +218,36 @@ describe("Tabs keyboard and a11y", () => {
     expect(screen.getByRole("tab", { name: "タブ2" })).toHaveAttribute("aria-selected", "true");
   });
 });
+
+describe("Tab aria-controls", () => {
+  it("points at the panel when a matching TabPanel is mounted", () => {
+    render(<Group />);
+    const tab = screen.getByRole("tab", { name: "タブ1" });
+    const panel = screen.getByRole("tabpanel");
+    expect(tab).toHaveAttribute("aria-controls", panel.id);
+    expect(screen.getByRole("tab", { name: "タブ2" })).toHaveAttribute("aria-controls");
+  });
+
+  it("is omitted when the group has no TabPanel for the tab", () => {
+    render(
+      <TabGroup defaultValue="1m">
+        <Tabs variant="pills">
+          <Tab value="1m">1M</Tab>
+          <Tab value="3m">3M</Tab>
+        </Tabs>
+      </TabGroup>,
+    );
+    for (const tab of screen.getAllByRole("tab")) {
+      expect(tab).not.toHaveAttribute("aria-controls");
+    }
+  });
+
+  it("is omitted outside a TabGroup", () => {
+    render(
+      <Tabs>
+        <Tab value="a">タブ1</Tab>
+      </Tabs>,
+    );
+    expect(screen.getByRole("tab")).not.toHaveAttribute("aria-controls");
+  });
+});

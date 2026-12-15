@@ -9,10 +9,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+// Without a visible label the checkbox still needs a name
+export const Default: Story = { args: { "aria-label": "利用規約に同意する" } };
 
 export const Checked: Story = {
   args: {
+    "aria-label": "利用規約に同意する",
     defaultChecked: true,
   },
 };
