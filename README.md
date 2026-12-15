@@ -219,28 +219,30 @@ import { LineChart, SegmentedControl } from "kaze-design-system";
 ## Hooks
 
 ```tsx
-import { ThemeProvider, useTheme } from "kaze-design-system";
-import { useFocusTrap, useLegendToggle } from "kaze-design-system/hooks";
+import { ThemeProvider, useTheme, useTableSort } from "kaze-design-system";
+import { ThemeScript, useFocusTrap, useLegendToggle } from "kaze-design-system/hooks";
 ```
 
-- `useTheme`: ライト/ダークの切り替え
+- `ThemeProvider` / `useTheme`: テーマ（ライト / ダーク）、色、書体、密度の切り替え
+- `ThemeScript`: 初回描画前に保存済みのテーマを適用する（下記「テーマ」参照）
+- `useTableSort`: `Table` の列ソートの状態を管理する
 - `useFocusTrap`: モーダル向けフォーカストラップ
-- `useLegendToggle`: Recharts の凡例クリックで系列 show/hide を切り替え
+- `useLegendToggle`: Recharts を併用する場合に、凡例のクリックで系列の表示 / 非表示を切り替える（Kaze のチャートでは `ChartLegend` を使います）
 
 ## バンドルサイズ
 
-63 コンポーネント時点の計測で **JS 38 kB gzip + CSS 23 kB gzip ≒ 61 kB gz**。ただし、個別 import すれば使った分だけが bundle に入ります。
+v1.17.0（90 コンポーネント）時点の計測で、全部を読み込むと **JS 80 kB gzip + CSS 34 kB gzip**。JS は個別 import すれば使った分だけが bundle に入ります。
 
 | 区分 | 生サイズ | gzip |
 |---|---:|---:|
-| JS: 全コンポーネント合計（tree-shake 対象）| 110 kB | **38 kB** |
-| JS: 最大 (CommandPalette) | 6.4 kB | 1.9 kB |
-| JS: 中央値 (StatusBadge) | 896 B | 476 B |
-| JS: 最小 (Textarea) | 481 B | 280 B |
-| CSS: `tokens.css` | 20.1 kB | 4.9 kB |
-| CSS: `components.css` | 101 kB | 13.6 kB |
-| CSS: `utilities.css` | 18.9 kB | 3.4 kB |
-| CSS: `reset.css` | 3.7 kB | 1.1 kB |
+| JS: 全コンポーネント合計（tree-shake 対象）| 217 kB | **80 kB** |
+| JS: 最大 (LineChart) | 13.0 kB | 4.0 kB |
+| JS: 中央値 (Card) | 2.2 kB | 594 B |
+| JS: 最小 (VisuallyHidden) | 528 B | 299 B |
+| CSS: `tokens.css` | 31.9 kB | 7.1 kB |
+| CSS: `components.css` | 145 kB | 21.4 kB |
+| CSS: `utilities.css` | 20.0 kB | 3.8 kB |
+| CSS: `reset.css` | 4.3 kB | 1.4 kB |
 
 `npm run size` でローカルで最新のサイズを計測できます。React / lucide-react 等の peer dependencies は含まれていません。
 
@@ -273,7 +275,10 @@ cssVar("color-bg"); // "var(--color-bg)"。存在しない名前は型エラー
 |---|---|
 | `kaze-design-system/tokens/base.json` | 全トークン（ライト・暖色グレー・標準の密度） |
 | `kaze-design-system/tokens/dark.json` | ダークテーマでの上書き |
-| `kaze-design-system/tokens/cool.json` / `cool-dark.json` | 寒色グレーのパレットでの上書き |
+| `kaze-design-system/tokens/cool.json` / `cool-dark.json` | 霞（`data-palette="cool"`）での上書き |
+| `kaze-design-system/tokens/ink.json` / `ink-dark.json` | 墨（`data-palette="ink"`）での上書き |
+| `kaze-design-system/tokens/indigo.json` / `indigo-dark.json` | 藍（`data-palette="indigo"`）での上書き |
+| `kaze-design-system/tokens/font-neutral.json` / `font-crisp.json` | 書体の組み合わせ（`data-font`）での上書き |
 | `kaze-design-system/tokens/compact.json` | コンパクトな密度での上書き |
 
 各ファイルは `primitive`（色の階調・余白・角丸などの素の値）、`semantic`（`color-bg` のような役割）、`component`（密度やレイアウトの寸法）の 3 層に分かれています。トークンを変えるときは JSON を編集して `npm run tokens` を実行します。
@@ -312,7 +317,7 @@ import { ThemeProvider, ThemeScript } from "kaze-design-system/hooks";
 
 ## Server Components から使う
 
-ルートの barrel（`kaze-design-system`）は `"use client"` 付きなので、そこから import したコンポーネントはすべてクライアント境界に入ります。state を持たない静的コンポーネントは 54 個あります（Card、Badge、Heading、Table など）。これらを Server Component のまま使いたい場合は、個別のサブパスから import してください。
+ルートの barrel（`kaze-design-system`）は `"use client"` 付きなので、そこから import したコンポーネントはすべてクライアント境界に入ります。Card や Badge、Table など、state を持たないものは Server Component のまま使えます。その場合は個別のサブパスから import してください。
 
 ```tsx
 import { Card, CardHeader, CardTitle } from "kaze-design-system/components/Card";
@@ -341,16 +346,19 @@ import "kaze-design-system/css/core"; // Tailwind と併用
 
 ## 開発
 
+Node.js 22 を使います（CI と同じ。`.nvmrc` があるので `nvm use` でそろいます）。
+
 ```bash
-npm run dev           # Next.js 開発サーバー（サンプル集 & ドキュメント）
-npm run build         # Next.js 本番ビルド
-npm run build:lib     # ライブラリビルド（dist/ に出力）
-npm run docs:llms     # llms.txt / llms-full.txt を再生成
-npm run storybook     # Storybook 起動
+npm install
+npm run dev           # Next.js 開発サーバー（http://localhost:4173、サンプル集 & ドキュメント）
+npm run storybook     # Storybook 起動（http://localhost:6006）
+npm run format:fix    # フォーマットと lint の自動修正（push 前に実行）
 npm run typecheck     # TypeScript 型チェック
 npm run test          # ユニットテスト（jsdom）
-npm run test:storybook # Storybook ブラウザテスト（Playwright）
+npm run build:lib     # ライブラリビルド（dist/ に出力）
 ```
+
+PR を出す前に CI と同じ検査を手元で回す手順は [CONTRIBUTING.md](./CONTRIBUTING.md) の「PR を出す前に」にまとめています。
 
 ### リリース
 
@@ -358,7 +366,7 @@ main への push 時に GitHub Actions が Conventional Commits からバージ�
 
 ## コントリビュート
 
-バグ報告・機能リクエストは [Issues](https://github.com/yuki930/kaze-design-system/issues) へお願いします。
+バグ報告・機能リクエストは [Issues](https://github.com/yuki930/kaze-design-system/issues) へお願いします。開発の始め方、PR 前の検査、コンポーネント追加のチェックリストは [CONTRIBUTING.md](./CONTRIBUTING.md) にあります。
 
 ## ライセンス
 

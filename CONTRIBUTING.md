@@ -5,6 +5,7 @@
 ## 目次
 
 - [開発環境のセットアップ](#開発環境のセットアップ)
+- [PR を出す前に](#pr-を出す前に)
 - [コミットメッセージ規約](#コミットメッセージ規約)
 - [コンポーネント追加のチェックリスト](#コンポーネント追加のチェックリスト)
 - [テスト](#テスト)
@@ -16,10 +17,14 @@
 
 ## 開発環境のセットアップ
 
+Node.js 22 を使ってください（CI と同じバージョン。`.nvmrc` があるので nvm / fnm なら `nvm use` でそろいます）。`package.json` の `engines` は利用者向けの下限（>=18）で、開発には 22 を想定しています。
+
 ```bash
 git clone https://github.com/yuki930/kaze-design-system.git
 cd kaze-design-system
+nvm use        # .nvmrc の Node 22 に切り替え（任意）
 npm install
+npm run dev    # http://localhost:4173/docs/components で全コンポーネントを確認
 ```
 
 主なコマンド:
@@ -28,13 +33,47 @@ npm install
 |---|---|
 | `npm run dev` | Next.js 開発サーバー (port 4173, Turbopack)。`/docs/components` にアクセスして全コンポーネントを確認 |
 | `npm run storybook` | Storybook 起動 (port 6006) |
+| `npm run format:fix` | biome でフォーマット + 安全な lint 自動修正（push 前に必ず実行） |
+| `npm run lint` | biome lint。新規コードでは警告も出さない |
 | `npm run typecheck` | TypeScript 型チェック |
 | `npm test` | Vitest の unit テスト（`npm run test:coverage` でカバレッジ、`npm run test:storybook` でブラウザテスト） |
 | `npm run test:watch` | Vitest watch モード |
 | `npm run build:lib` | ライブラリビルド (`dist/` 生成) |
+| `npm run tokens` | `tokens/*.tokens.json` から `tokens.css` と `src/tokens/generated.ts` を再生成 |
 | `npm run docs:llms` | `public/llms.txt` / `public/llms-full.txt` 再生成 |
 | `npm run docs:stories` | 欠けている `*.stories.tsx` を自動生成 |
+| `npm run docs:check-catalog` | README などに書いたコンポーネント数と一覧表がカタログと一致するか検査 |
+| `npm run docs:check-usage` | docs サイトの使用例が実際の API で型チェックを通るか検査 |
+| `npm run docs:check-copy` | docs・デモ・README の日本語が[文言ガイド](https://kaze-design-system.vercel.app/docs/writing)に沿っているか検査（先に `npm run build:lib` が必要） |
 | `npm run size` | バンドルサイズレポート |
+
+---
+
+## PR を出す前に
+
+CI（`.github/workflows/ci.yml`）は次の検査を順に実行します。落ちる前に手元で同じものを回せます。
+
+```bash
+npm run format:fix                # 整形と lint の自動修正（CI は biome ci . で検査）
+npm run typecheck
+npm run test:coverage             # カバレッジの基準を下回ると落ちる
+npm run build:lib                 # docs:check-copy はこのビルド結果を使う
+npm run docs:check-copy
+npm run tokens -- --check         # tokens.css が JSON から再生成済みか
+npm run docs:check-usage
+npm run docs:check-catalog
+npm run docs:llms && git diff --exit-code -- public/llms.txt public/llms-full.txt src/views/docs/generated/props.json
+```
+
+変更した範囲によって、最低限これだけは回してください。
+
+| 変えたもの | 回すコマンド |
+|---|---|
+| コンポーネントの props や JSDoc | `npm run docs:llms`（生成物をコミット）、`npm run docs:check-usage` |
+| `tokens/*.tokens.json` | `npm run tokens`（生成物をコミット）、`npm test`（コントラスト検査を含む） |
+| README・CLAUDE.md のコンポーネント数や一覧 | `npm run docs:check-catalog` |
+| 画面やドキュメントの日本語 | `npm run build:lib && npm run docs:check-copy` |
+| 見た目 | 下記「見た目の差分テスト（VRT）」 |
 
 ---
 
@@ -72,6 +111,7 @@ npm install
   - `src/views/docs/ComponentPage.tsx` の `componentDocs` にエントリ追加（preview / props / usage）
 - [ ] **Storybook story**: `<Name>.stories.tsx` を作成（`npm run docs:stories` で雛形自動生成、compound なら手書き）
 - [ ] **llms.txt 再生成**: `npm run docs:llms`
+- [ ] **カタログと件数**: README の一覧表と、README・package.json・CLAUDE.md などに書いた件数を更新し、`npm run docs:check-catalog` が通る
 - [ ] **フォーマット / lint**: `npm run format:fix` を実行し、`npm run lint` が通る
 - [ ] **型チェック**: `npm run typecheck` が通る
 - [ ] **テスト**: `npm test`（ユニット）と `npm run test:storybook` が通る
@@ -111,7 +151,7 @@ PR ごとに GitHub Actions の「Visual regression」が、Storybook の全ス�
 npm run size
 ```
 
-- JS 合計 (gzip) が現在 **~38 kB** / CSS 合計 (gzip) が **~23 kB** です
+- v1.17.0（90 コンポーネント）時点で、コンポーネント JS の合計 (gzip) が **~80 kB** / CSS 合計 (gzip) が **~34 kB** です
 - 新しいコンポーネント追加で想定外に大きく膨らんでいないか確認してください
 - 特に `lucide-react` から大量のアイコンを import していないか注意（個別 import 推奨）
 
@@ -161,4 +201,4 @@ PR では `ci.yml` が型チェック・ユニットテスト・ライブラリ�
 
 ## 質問
 
-実装方針に迷ったら、Issue を立てる前にまずディスカッションで相談してください。小さい修正でも歓迎します。
+実装方針に迷ったら、Issue を立てる前にまず [Discussions](https://github.com/yuki930/kaze-design-system/discussions) で相談してください。小さい修正でも歓迎します。
