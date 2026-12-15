@@ -22,6 +22,7 @@ import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import { composeEventHandlers } from "@/lib/composeEventHandlers";
 import { isComposingEvent, normalizeJa } from "@/lib/jaText";
+import { getElementRef } from "@/lib/reactCompat";
 
 /* ── Types ─────────────────────────────────────────────────── */
 
@@ -166,7 +167,7 @@ export const DropdownTrigger = forwardRef<HTMLElement, DropdownTriggerProps>(
     const setRef = (node: HTMLElement | null) => {
       triggerRef.current = node;
       assignRef(ref, node);
-      assignRef(childProps?.ref, node);
+      if (element) assignRef(getElementRef(element), node);
     };
 
     const triggerProps = {
